@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — 个人简历</title>
+<style>
+  :root {
+    --bg: #f5f5f0;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #d97706;
+    --accent2: #0ea5e9;
+    --border: #e5e5e0;
+    --tag-bg: #fef3c7;
+    --tag-text: #92400e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 24px 16px 64px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 40px 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: rgba(217, 119, 6, 0.15);
+    border-radius: 50%;
+  }
+  .header h1 { font-size: 2rem; font-weight: 700; position: relative; z-index: 1; }
+  .header .subtitle { font-size: 1.05rem; color: #c4c4d0; margin-top: 6px; position: relative; z-index: 1; }
+  .header .meta-row {
+    display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px;
+    font-size: 0.9rem; color: #b0b0c0; position: relative; z-index: 1;
+  }
+  .header .meta-row span { display: flex; align-items: center; gap: 6px; }
+
+  /* Section */
+  .section {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .section h2 {
+    font-size: 1.15rem; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section h2 .icon { font-size: 1.3rem; }
+
+  /* Grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 640px) {
+    .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+    .header { padding: 28px 20px; }
+    .header h1 { font-size: 1.5rem; }
+    .section { padding: 20px; }
+  }
+
+  /* Cards */
+  .card {
+    background: #fafaf7;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .card h3 { font-size: 0.95rem; margin-bottom: 6px; }
+  .card p { font-size: 0.88rem; color: var(--muted); }
+
+  /* Tags */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 0.78rem;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .tag.blue { background: #e0f2fe; color: #075985; }
+  .tag.green { background: #dcfce7; color: #166534; }
+  .tag.purple { background: #f3e8ff; color: #6b21a8; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+
+  /* Skill items */
+  .skill-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .skill-item:last-child { border-bottom: none; }
+  .skill-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.05rem; flex-shrink: 0;
+  }
+  .skill-icon.amber { background: #fef3c7; }
+  .skill-icon.blue { background: #e0f2fe; }
+  .skill-icon.green { background: #dcfce7; }
+  .skill-icon.purple { background: #f3e8ff; }
+  .skill-icon.rose { background: #ffe4e6; }
+  .skill-info h4 { font-size: 0.92rem; margin-bottom: 2px; }
+  .skill-info p { font-size: 0.83rem; color: var(--muted); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+  td code { background: #f0f0eb; padding: 2px 6px; border-radius: 4px; font-size: 0.82rem; }
+
+  /* Footer */
+  .footer { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 24px; }
+
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== Header ===== -->
+  <div class="header">
+    <h1>🤖 Claude Code</h1>
+    <p class="subtitle">Anthropic 官方 AI 编程助手 — CLI · 桌面 · IDE 全覆盖</p>
+    <div class="meta-row">
+      <span>📦 版本：基于 Claude 4.X 系列模型</span>
+      <span>🖥️ 平台：Windows / macOS / Linux</span>
+      <span>🏢 厂商：Anthropic</span>
+    </div>
+  </div>
+
+  <!-- ===== 基本信息 ===== -->
+  <div class="section">
+    <h2><span class="icon">📋</span> 基本信息</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>名称</h3>
+        <p>Claude Code</p>
+      </div>
+      <div class="card">
+        <h3>类型</h3>
+        <p>AI 编程助手 / 交互式 CLI 工具</p>
+      </div>
+      <div class="card">
+        <h3>底层模型</h3>
+        <p>Claude Opus 4.8 / Sonnet 4.6 / Haiku 4.5</p>
+      </div>
+      <div class="card">
+        <h3>运行形态</h3>
+        <p>CLI · 桌面应用 · Web 应用 · VS Code / JetBrains 扩展</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 技术架构 ===== -->
+  <div class="section">
+    <h2><span class="icon">⚙️</span> 技术架构</h2>
+
+    <h3 style="font-size:0.92rem; margin-bottom:8px;">可用模型矩阵</h3>
+    <table>
+      <thead>
+        <tr><th>模型 ID</th><th>定位</th><th>特点</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>claude-opus-4-8</code></td><td>旗舰模型</td><td>最强推理能力，适合复杂架构设计与深度分析</td></tr>
+        <tr><td><code>claude-sonnet-4-6</code></td><td>均衡模型</td><td>速度与质量的最佳平衡点，日常开发首选</td></tr>
+        <tr><td><code>claude-haiku-4-5</code></td><td>轻量模型</td><td>极速响应，适合简单查询与代码补全</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:0.92rem; margin:18px 0 8px;">工具系统（部分）</h3>
+    <div class="tags">
+      <span class="tag">Read / Write</span>
+      <span class="tag">Edit</span>
+      <span class="tag">Glob</span>
+      <span class="tag">Grep</span>
+      <span class="tag">Bash</span>
+      <span class="tag">Agent</span>
+      <span class="tag">Workflow</span>
+      <span class="tag">WebSearch</span>
+      <span class="tag">WebFetch</span>
+      <span class="tag">TaskCreate</span>
+      <span class="tag">CronCreate</span>
+      <span class="tag">NotebookEdit</span>
+    </div>
+  </div>
+
+  <!-- ===== 核心能力 ===== -->
+  <div class="section">
+    <h2><span class="icon">🚀</span> 核心能力</h2>
+
+    <div class="skill-item">
+      <div class="skill-icon amber">✏️</div>
+      <div class="skill-info">
+        <h4>代码编写与修改</h4>
+        <p>支持精确字符串替换（Edit）、整文件覆写（Write），以及 Jupyter Notebook 单元格级编辑（NotebookEdit）。保证修改的原子性与一致性。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon blue">🔍</div>
+      <div class="skill-info">
+        <h4>代码搜索与探索</h4>
+        <p>基于 ripgrep 的高速内容搜索（Grep）、Glob 模式文件匹配、结构化文件读取（Read），支持大文件分页与 PDF/图片解析。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon green">🔀</div>
+      <div class="skill-info">
+        <h4>Git 工作流集成</h4>
+        <p>完整的 Git 操作支持：分支管理、提交、diff 审查、PR 创建（gh CLI）。支持 Worktree 隔离环境，实现安全并行开发。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon purple">🤝</div>
+      <div class="skill-info">
+        <h4>多 Agent 协作</h4>
+        <p>内置专用 Agent 类型：Plan（架构设计）、Explore（代码探索）、general-purpose（通用任务）、claude-code-guide（产品问答）。可并行调度多 Agent 协同工作。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon rose">⚡</div>
+      <div class="skill-info">
+        <h4>自动化工作流编排</h4>
+        <p>通过 Workflow 脚本定义确定性多阶段流水线：pipeline（流式并行）、parallel（屏障汇聚）、loop-until 模式。支持断点续跑与结果缓存。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon amber">🌐</div>
+      <div class="skill-info">
+        <h4>Web 搜索与资料获取</h4>
+        <p>内置 WebSearch（网页搜索）与 WebFetch（页面抓取并解析为 Markdown），可实时获取最新技术文档与资料。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon blue">⏰</div>
+      <div class="skill-info">
+        <h4>定时任务调度</h4>
+        <p>基于 Cron 表达式的定时任务系统：支持一次性提醒与周期性任务，可选持久化（跨会话存活）或会话级（会话结束后自动清理）。</p>
+      </div>
+    </div>
+
+    <div class="skill-item">
+      <div class="skill-icon green">🧩</div>
+      <div class="skill-info">
+        <h4>技能系统</h4>
+        <p>丰富的内置技能斜杠命令，覆盖代码审查（/code-review）、安全审计（/security-review）、代码简化（/simplify）、PR 审查（/review）、配置管理（/update-config）等场景。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 工作模式 ===== -->
+  <div class="section">
+    <h2><span class="icon">🔄</span> 工作模式</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>⚡ Fast Mode</h3>
+        <p>使用 Claude Opus 模型并以更快速度输出。适合对响应速度有较高要求的交互场景。可通过 /fast 切换。</p>
+        <div class="tags"><span class="tag green">已上线</span></div>
+      </div>
+      <div class="card">
+        <h3>📐 Plan Mode</h3>
+        <p>先设计、再编码。在实施前对架构方案进行充分探索与设计，经用户确认后执行。降低返工风险。</p>
+        <div class="tags"><span class="tag green">已上线</span></div>
+      </div>
+      <div class="card">
+        <h3>🌿 Worktree 隔离</h3>
+        <p>在独立 Git Worktree 中执行变更，Agent 间文件互不干扰。任务完成后自动清理，确保主工作区干净。</p>
+        <div class="tags"><span class="tag green">已上线</span></div>
+      </div>
+      <div class="card">
+        <h3>📡 后台任务</h3>
+        <p>长时间运行的 Shell 命令或 Agent 可在后台执行，完成时主动通知。支持中途查看输出与手动停止。</p>
+        <div class="tags"><span class="tag green">已上线</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 集成能力 ===== -->
+  <div class="section">
+    <h2><span class="icon">🔌</span> 集成能力</h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>🖥️ CLI 终端</h3>
+        <p>原生命令行体验，支持 bash / zsh / PowerShell 等主流 Shell。可在任何终端中使用。</p>
+      </div>
+      <div class="card">
+        <h3>🪟 桌面应用</h3>
+        <p>Windows &amp; macOS 原生桌面客户端，独立的 GUI 工作环境。</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Web 应用</h3>
+        <p>通过 <a href="https://claude.ai/code" target="_blank">claude.ai/code</a> 在线使用，无需本地安装。</p>
+      </div>
+      <div class="card">
+        <h3>💻 VS Code 扩展</h3>
+        <p>深度集成 VS Code 编辑器，侧边栏交互，上下文感知当前打开文件。</p>
+      </div>
+      <div class="card">
+        <h3>🧠 JetBrains 扩展</h3>
+        <p>支持 IntelliJ IDEA、PyCharm、WebStorm 等 JetBrains IDE 系列。</p>
+      </div>
+      <div class="card">
+        <h3>🔧 MCP 协议</h3>
+        <p>支持 Model Context Protocol 服务器连接，可扩展接入自定义工具与数据源。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 适用场景 ===== -->
+  <div class="section">
+    <h2><span class="icon">🎯</span> 适用场景</h2>
+    <div class="tags">
+      <span class="tag">代码审查</span>
+      <span class="tag blue">安全审计</span>
+      <span class="tag green">功能开发</span>
+      <span class="tag purple">Bug 修复</span>
+      <span class="tag rose">代码重构</span>
+      <span class="tag">文档生成</span>
+      <span class="tag blue">架构设计</span>
+      <span class="tag green">自动化脚本</span>
+      <span class="tag purple">测试编写</span>
+      <span class="tag rose">依赖管理</span>
+      <span class="tag">CI/CD 调试</span>
+      <span class="tag blue">数据库查询</span>
+      <span class="tag green">日志分析</span>
+      <span class="tag purple">性能优化</span>
+      <span class="tag rose">多语言翻译</span>
+    </div>
+  </div>
+
+  <!-- ===== 技能命令一览 ===== -->
+  <div class="section">
+    <h2><span class="icon">⌨️</span> 内置技能命令一览</h2>
+    <table>
+      <thead>
+        <tr><th>命令</th><th>功能</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/code-review</code></td><td>对当前 diff 进行正确性审查与代码质量分析</td></tr>
+        <tr><td><code>/security-review</code></td><td>对当前分支变更进行安全审计</td></tr>
+        <tr><td><code>/simplify</code></td><td>审查并简化代码：复用、效率、可读性优化</td></tr>
+        <tr><td><code>/review</code></td><td>审查 Pull Request</td></tr>
+        <tr><td><code>/verify</code></td><td>运行应用并验证变更是否按预期工作</td></tr>
+        <tr><td><code>/run</code></td><td>启动并驱动项目应用</td></tr>
+        <tr><td><code>/init</code></td><td>初始化项目 CLAUDE.md 文档</td></tr>
+        <tr><td><code>/loop</code></td><td>按固定间隔循环执行指定任务</td></tr>
+        <tr><td><code>/update-config</code></td><td>配置 Claude Code 设置项与 Hook</td></tr>
+        <tr><td><code>/deep-research</code></td><td>多源深度调研，生成带引用的研究报告</td></tr>
+        <tr><td><code>/claude-api</code></td><td>构建与调试 Claude API / Anthropic SDK 应用</td></tr>
+        <tr><td><code>/fast</code></td><td>切换 Fast Mode（Opus 快速输出）</td></tr>
+        <tr><td><code>/keybindings-help</code></td><td>自定义键盘快捷键</td></tr>
+        <tr><td><code>/fewer-permission-prompts</code></td><td>分析并减少权限弹窗</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Claude Code — Anthropic 官方 AI 编程助手 &nbsp;|&nbsp; 2026 年 6 月 &nbsp;|&nbsp; 技术文档版本</p>
+  </div>
+
+</div>
+
+</body>
+</html>
