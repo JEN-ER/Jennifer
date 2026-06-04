@@ -1,0 +1,6 @@
+node_modules/
+uploads/
+*.mp3
+*.mp4
+*.docx
+~$*

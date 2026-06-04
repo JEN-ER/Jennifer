@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📅 课程表 & 待办事项</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+SC:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Cover Animation ===== -->
+<div class="cover" id="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-particles" id="coverParticles"></div>
+  <div class="cover-content">
+    <div class="cover-label">daily·rhythm</div>
+    <div class="cover-line"></div>
+    <h1 class="cover-title">晨 雾 轻 语</h1>
+    <div class="cover-line"></div>
+    <p class="cover-subtitle">课程表 <span class="cover-dot">·</span> 待办事项 <span class="cover-dot">·</span> 天气</p>
+  </div>
+  <div class="cover-hint">— 轻触任意位置 —</div>
+</div>
+
+<!-- Forest Background -->
+<div class="forest-bg" id="forestBg">
+  <div class="forest-img" id="forestImg"></div>
+  <div class="forest-particles" id="forestParticles"></div>
+</div>
+<!-- Rain Video Background -->
+<video class="rain-video" id="rainVideo" loop muted playsinline preload="auto" style="display:none">
+  <source src="/rain-bg.mp4" type="video/mp4">
+</video>
+<!-- Weather Effects Canvas -->
+<canvas class="weather-canvas" id="weatherCanvas"></canvas>
+<!-- Rain Audio -->
+<audio id="rainAudio" loop preload="auto" style="display:none">
+  <source src="/rain.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Swaying Tree Silhouettes -->
+<div class="trees-layer">
+  <div class="tree tree-left-1">
+    <svg viewBox="0 0 200 600" preserveAspectRatio="none"><path d="M100 600 L100 350 Q80 340 60 300 Q90 310 100 280 Q110 310 140 300 Q120 340 100 350ZM100 350 L100 180 Q70 170 30 120 Q80 130 100 100 Q120 130 170 120 Q130 170 100 180ZM100 180 L100 40 Q75 35 45 0 Q80 10 100 0 Q120 10 155 0 Q125 35 100 40Z" fill="rgba(15,20,10,0.55)"/></svg>
+  </div>
+  <div class="tree tree-right-1">
+    <svg viewBox="0 0 180 500" preserveAspectRatio="none"><path d="M90 500 L90 280 Q72 272 52 240 Q78 248 90 220 Q102 248 128 240 Q108 272 90 280ZM90 280 L90 140 Q62 132 32 90 Q68 98 90 75 Q112 98 148 90 Q118 132 90 140ZM90 140 L90 30 Q68 25 40 0 Q70 8 90 0 Q110 8 140 0 Q112 25 90 30Z" fill="rgba(12,18,8,0.5)"/></svg>
+  </div>
+  <div class="tree tree-left-2">
+    <svg viewBox="0 0 160 450" preserveAspectRatio="none"><path d="M80 450 L80 250 Q66 244 50 215 Q70 222 80 200 Q90 222 110 215 Q94 244 80 250ZM80 250 L80 120 Q56 112 30 75 Q60 82 80 60 Q100 82 130 75 Q104 112 80 120ZM80 120 L80 25 Q60 20 35 0 Q60 6 80 0 Q100 6 125 0 Q100 20 80 25Z" fill="rgba(18,25,12,0.45)"/></svg>
+  </div>
+  <div class="tree tree-right-2">
+    <svg viewBox="0 0 140 380" preserveAspectRatio="none"><path d="M70 380 L70 200 Q58 195 42 170 Q60 177 70 158 Q80 177 98 170 Q82 195 70 200ZM70 200 L70 90 Q50 85 28 55 Q52 62 70 45 Q88 62 112 55 Q90 85 70 90ZM70 90 L70 18 Q52 14 30 0 Q52 4 70 0 Q88 4 110 0 Q88 14 70 18Z" fill="rgba(10,16,8,0.5)"/></svg>
+  </div>
+</div>
+
+<!-- ===== Main App ===== -->
+<div class="app" id="app" style="display:none">
+
+  <!-- ===== Weather ===== -->
+  <div id="section-weather">
+    <div class="weather-hero">
+      <!-- Left: Weather — Scattered -->
+      <div class="weather-side weather-left-side">
+        <div class="weather-scatter">
+          <div class="ws-item ws-icon" id="weatherHeroIcon">🌤️</div>
+          <div class="ws-item ws-temp" id="weatherHeroTemp">--°</div>
+          <div class="ws-item ws-desc" id="weatherHeroDesc">获取中...</div>
+          <div class="ws-item ws-city" id="weatherHeroCity" onclick="toggleCitySearch()">定位中</div>
+          <div class="ws-item ws-wind"><span id="heroWind">--</span><small>km/h</small></div>
+          <div class="ws-item ws-hum"><span id="heroHumidity">--</span><small>%</small></div>
+          <div class="ws-item ws-time" id="heroTime">--</div>
+        </div>
+        <div class="city-search-box" id="citySearchBox" style="display:none">
+          <input type="text" id="citySearchInput" placeholder="输入城市名..." oninput="searchCities()" onkeydown="handleCityKey(event)">
+          <div class="city-dropdown" id="cityDropdown"></div>
+        </div>
+      </div>
+
+      <!-- Center: Healing Text -->
+      <div class="weather-center">
+        <div class="healing-text" id="healingText"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Workspace ===== -->
+  <div class="workspace-grid">
+    <div class="workspace-block full">
+      <div class="block-label">课程表</div>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="openScheduleModal()">+ 添加课程</button>
+        <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">导入文件</button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileImport(event)">
+        <button class="btn btn-outline" onclick="exportData()">导出备份</button>
+        <button class="btn btn-outline" onclick="document.getElementById('backupInput').click()">导入备份</button>
+        <input type="file" id="backupInput" accept=".json" style="display:none" onchange="handleBackupImport(event)">
+      </div>
+      <div id="importStatus" class="status-msg" style="display:none"></div>
+      <div class="schedule-gallery" id="scheduleGallery"></div>
+    </div>
+
+    <!-- Todo -->
+    <div class="workspace-block">
+      <div class="block-label">待办事项</div>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="openTodoModal()">+ 添加任务</button>
+        <div class="filter-group">
+          <button class="btn btn-sm btn-outline filter-btn active" data-filter="all">全部</button>
+          <button class="btn btn-sm btn-outline filter-btn" data-filter="active">进行中</button>
+          <button class="btn btn-sm btn-outline filter-btn" data-filter="today">今日</button>
+          <button class="btn btn-sm btn-outline filter-btn" data-filter="done">已完成</button>
+        </div>
+      </div>
+      <div class="stats-bar"><span id="todoStats"></span></div>
+      <div id="todoList" class="todo-list"></div>
+    </div>
+
+    <!-- Alarm -->
+    <div class="workspace-block">
+      <div class="block-label">闹钟</div>
+      <div class="alarm-form">
+        <input type="time" id="alarmTime" class="alarm-time-input" required>
+        <input type="text" id="alarmLabel" placeholder="提醒内容..." maxlength="20">
+        <button class="btn btn-primary" onclick="addAlarm()">+</button>
+      </div>
+      <div id="alarmList" class="alarm-list"></div>
+      <div class="bg-upload">
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('bgImageInput').click()">更换背景</button>
+        <input type="file" id="bgImageInput" accept="image/*" style="display:none" onchange="handleBgImageUpload(event)">
+        <button class="btn btn-outline btn-sm" onclick="resetBgImage()">恢复默认</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Modals ===== -->
+<div id="scheduleModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="scheduleModalTitle">添加课程</h3>
+      <button class="modal-close" onclick="closeScheduleModal()">&times;</button>
+    </div>
+    <form id="scheduleForm" onsubmit="saveSchedule(event)">
+      <input type="hidden" id="schedId">
+      <label>课程名称 *</label>
+      <input type="text" id="schedName" required placeholder="如：高等数学">
+      <div class="form-row">
+        <div class="form-col"><label>教师</label><input type="text" id="schedTeacher" placeholder="教师姓名"></div>
+        <div class="form-col"><label>教室</label><input type="text" id="schedRoom" placeholder="如：教学楼301"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <label>星期 *</label>
+          <select id="schedDay" required>
+            <option value="">请选择</option>
+            <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
+            <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option>
+          </select>
+        </div>
+        <div class="form-col"><label>节次/时间</label><input type="text" id="schedTime" placeholder="如：第1-2节 08:00-09:35"></div>
+      </div>
+      <label>备注</label>
+      <input type="text" id="schedNote" placeholder="可选备注">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeScheduleModal()">取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="todoModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="todoModalTitle">添加任务</h3>
+      <button class="modal-close" onclick="closeTodoModal()">&times;</button>
+    </div>
+    <form id="todoForm" onsubmit="saveTodo(event)">
+      <input type="hidden" id="todoId">
+      <label>任务名称 *</label>
+      <input type="text" id="todoTitle" required placeholder="要做什么？">
+      <div class="form-row">
+        <div class="form-col"><label>截止日期</label><input type="date" id="todoDue"></div>
+        <div class="form-col">
+          <label>优先级</label>
+          <select id="todoPriority">
+            <option value="high">🔴 高</option><option value="medium" selected>🟡 中</option><option value="low">🟢 低</option>
+          </select>
+        </div>
+      </div>
+      <label>分类</label>
+      <input type="text" id="todoCategory" placeholder="如：学习、工作、生活">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeTodoModal()">取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Floating Edge Actions -->
+<div class="edge-actions">
+  <button type="button" class="edge-btn" onclick="locateMe()" title="定位">📍</button>
+  <button type="button" class="edge-btn" onclick="toggleCitySearch()" title="切换城市">🔍</button>
+  <button type="button" class="edge-btn" id="soundToggleEdge" onclick="toggleAmbientSound()" title="环境音">🔇</button>
+</div>
+
+<!-- Floating Mood Picker -->
+<div class="mood-bar" id="moodBar">
+  <button class="mood-dot active" data-mood="😊" data-label="Joyful" onclick="selectMood('😊','Joyful',this)">😊</button>
+  <button class="mood-dot" data-mood="😌" data-label="Serene" onclick="selectMood('😌','Serene',this)">😌</button>
+  <button class="mood-dot" data-mood="⚡" data-label="Energized" onclick="selectMood('⚡','Energized',this)">⚡</button>
+  <button class="mood-dot" data-mood="😴" data-label="Drowsy" onclick="selectMood('😴','Drowsy',this)">😴</button>
+  <button class="mood-dot" data-mood="🌧️" data-label="Melancholy" onclick="selectMood('🌧️','Melancholy',this)">🌧️</button>
+  <button class="mood-dot" data-mood="🎨" data-label="Inspired" onclick="selectMood('🎨','Inspired',this)">🎨</button>
+  <button class="mood-dot" data-mood="📚" data-label="Focused" onclick="selectMood('📚','Focused',this)">📚</button>
+  <button class="mood-dot" data-mood="🎵" data-label="Relaxed" onclick="selectMood('🎵','Relaxed',this)">🎵</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
